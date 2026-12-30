@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A THOUSAND TOMORROWS — And Every Lifetime After</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            wine: {
+              deep: '#1E080F',
+              velvet: '#2A0D16',
+              DEFAULT: '#3A1220',
+              light: '#541A2E',
+            },
+            parchment: {
+              DEFAULT: '#F6EFE4',
+              warm: '#EDE3D3',
+              dark: '#DFD2BC',
+            },
+            gold: {
+              DEFAULT: '#C8A464',
+              light: '#E3C892',
+              dark: '#9A783F',
+            },
+            charcoal: '#2B1B1F',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+            editorial: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            script: ['"Caveat"', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #2A0D16;
+      color: #F6EFE4;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    #stars-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.65;
+    }
+
+    .scallop-card {
+      position: relative;
+      background-color: #F6EFE4;
+      color: #2B1B1F;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 0 60px rgba(200, 164, 100, 0.08);
+    }
+
+    .scallop-card::before,
+    .scallop-card::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background-size: 28px 14px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .scallop-card::before {
+      top: -13px;
+      background-image: radial-gradient(circle at 14px 14px, #F6EFE4 14px, transparent 14.5px);
+    }
+
+    .scallop-card::after {
+      bottom: -13px;
+      background-image: radial-gradient(circle at 14px 0px, #F6EFE4 14px, transparent 14.5px);
+    }
+
+    .paper-texture {
+      background-image:
+        radial-gradient(rgba(58, 18, 32, 0.035) 1px, transparent 0),
+        radial-gradient(rgba(200, 164, 100, 0.05) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+
+    .wax-seal {
+      background: radial-gradient(circle at 32% 30%, #A92D46 0%, #721329 55%, #4A0B1A 100%);
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.45),
+        inset 0 2px 4px rgba(255, 220, 220, 0.25),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.45);
+      border: 2px solid rgba(200, 164, 100, 0.45);
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-spin {
+      animation: spinSlow 9s linear infinite;
+    }
+    .vinyl-paused {
+      animation-play-state: paused;
+    }
+
+    .scratch-canvas {
+      cursor: grab;
+      touch-action: none;
+    }
+    .scratch-canvas:active {
+      cursor: grabbing;
+    }
+
+    .star-node {
+      transition: transform 0.25s ease, filter 0.25s ease;
+      transform-origin: center;
+      cursor: pointer;
+    }
+    .star-node:hover {
+      filter: drop-shadow(0 0 10px rgba(227, 200, 146, 0.9));
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #1E080F; }
+    ::-webkit-scrollbar-thumb { background: #6B2A3B; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #C8A464; }
+  </style>
+</head>
+<body class="bg-wine-velvet text-parchment antialiased selection:bg-gold/30 selection:text-parchment">
+
+  <canvas id="stars-canvas" aria-hidden="true"></canvas>
+
+  <!-- Sticky Header -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-wine-deep/85 backdrop-blur-md border-b border-gold/15">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <a href="#opening" class="font-serif tracking-[0.22em] text-xs sm:text-sm text-gold uppercase flex items-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>
+        A Thousand Tomorrows
+      </a>
+      <div class="flex items-center gap-3">
+        <a href="#soundtrack" class="hidden sm:flex items-center gap-2 text-xs text-parchment/80 hover:text-gold transition-colors px-3 py-1 rounded-full border border-gold/25">
+          <span id="mini-music-dot" class="w-2 h-2 rounded-full bg-gold/60"></span>
+          <span>Soundtrack</span>
+        </a>
+        <button id="open-chapter-menu" type="button" class="flex items-center gap-2 text-xs tracking-[0.18em] uppercase text-gold hover:text-gold-light transition-colors px-3 py-1.5 rounded-full border border-gold/35 bg-wine/60">
+          <span>GIFTS</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="h-[2px] w-full bg-wine">
+      <div id="reading-progress" class="h-full bg-gradient-to-r from-gold-dark via-gold to-gold-light w-0 transition-all duration-150"></div>
+    </div>
+  </header>
+
+  <!-- Slide-out Navigation Drawer -->
+  <div id="chapter-drawer" class="fixed inset-0 z-[60] hidden">
+    <div id="drawer-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-wine-deep border-l border-gold/25 p-6 sm:p-8 overflow-y-auto flex flex-col">
+      <div class="flex items-center justify-between mb-6 pb-4 border-b border-gold/20">
+        <div>
+          <p class="font-script text-gold text-2xl leading-none">nothing new, still you</p>
+          <h3 class="font-serif text-xl tracking-widest text-parchment uppercase mt-1">Chapters &amp; Gifts</h3>
+        </div>
+        <button id="close-chapter-menu" type="button" class="w-10 h-10 rounded-full border border-gold/30 flex items-center justify-center text-gold hover:bg-gold/10 transition-colors" aria-label="Close menu">&times;</button>
+      </div>
+      <nav class="space-y-1.5 text-sm flex-1">
+        <a href="#opening" class="chapter-link block px-4 py-2.5 rounded-lg hover:bg-gold/10 text-parchment/90 hover:text-gold transition-colors">01. Welcome to Our Little Universe</a>
+        <a href="#gifts-hub" class="chapter-link block px-4 py-2.5 rounded-lg hover:bg-gold/10 text-parchment/90 hover:text-gold transition-colors">02. GIFTS Hub (1 / 2 / 3 / 4)</a>
+        <a href="#wrapped" class="chapter-link block px-4 py-2.5 rounded-lg hover:bg-gold/10 text-parchment/90 hover:text-gold transition-colors">03. Our 2026 Wrapped</a>
+        <a href="#oct17" class="chapter-link block px-4 py-2.5 rounded-lg hover:bg-gold/10 text-parchment/90 hover:text-gold transition-colors">04. 17.10.2026 — The Day We Became Us</a>
+        <a href="#museum" class="chapter-link block px-4 py-2.5 rounded-lg hover:bg-gold/10 text-parchment/90 hover:text-gold transition-colors">05. The Museum of Us (001–009)</a>
+        <a href="#constellation" class="chapter-link block px-4 py-2.5 rounded-lg hover:bg-gold/10 text-parchment/90 hover:text-gold transition-colors">06. The Constellation of Us</a>
+        <a href="#lottery" class="chapter-link block px-4 py-2.5 rounded-lg hover:bg-gold/10 text-parchment/90 hover:text-gold transition-colors">07. The 2026 Lottery</a>
+        <a href="#soundtrack" class="chapter-link block px-4 py-2.5 rounded-lg hover:bg-gold/10 text-parchment/90 hover:text-gold transition-colors">08. The Soundtrack of Our Universe</a>
+        <a href="#show" class="chapter-link block px-4 py-2.5 rounded-lg hover:bg-gold/10 text-parchment/90 hover:text-gold transition-colors">09. Our Show of the Year</a>
+        <a href="#bucket-list" class="chapter-link block px-4 py-2.5 rounded-lg hover:bg-gold/10 text-parchment/90 hover:text-gold transition-colors">10. Our 2027 Bucket List</a>
+        <a href="#contract" class="chapter-link block px-4 py-2.5 rounded-lg hover:bg-gold/10 text-parchment/90 hover:text-gold transition-colors">11. The Unofficial Contract of Us</a>
+        <a href="#open-when" class="chapter-link block px-4 py-2.5 rounded-lg hover:bg-gold/10 text-parchment/90 hover:text-gold transition-colors">12. Open When... Sealed Envelopes</a>
+        <a href="#future-msg" class="chapter-link block px-4 py-2.5 rounded-lg hover:bg-gold/10 text-parchment/90 hover:text-gold transition-colors">13. A Message From Our Future</a>
+        <a href="#grow-old" class="chapter-link block px-4 py-2.5 rounded-lg hover:bg-gold/10 text-parchment/90 hover:text-gold transition-colors">14. If We Get to Grow Old Together...</a>
+        <a href="#final-letter" class="chapter-link block px-4 py-2.5 rounded-lg hover:bg-gold/10 text-parchment/90 hover:text-gold transition-colors">15. A Thousand Tomorrows — Final Letter</a>
+        <a href="#finale" class="chapter-link block px-4 py-2.5 rounded-lg hover:bg-gold/10 text-parchment/90 hover:text-gold transition-colors">16. No Final Chapter</a>
+        <a href="#letter-2037" class="chapter-link block px-4 py-2.5 rounded-lg hover:bg-gold/10 text-gold transition-colors border border-gold/25 mt-3">17. Open This in 2037 (Hidden Envelope)</a>
+      </nav>
+    </div>
+  </div>
+
+  <main class="relative z-10">
+
+    <!-- 1. THE OPENING — WELCOME TO OUR LITTLE UNIVERSE -->
+    <section id="opening" class="min-h-screen pt-24 pb-20 px-4 sm:px-6 flex flex-col items-center justify-center">
+      <div class="text-center max-w-3xl mx-auto mb-10">
+        <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full border border-gold/35 bg-wine/60 text-gold-light text-[11px] sm:text-xs tracking-[0.18em] uppercase mb-6">
+          <span>A Digital Love Story — From Yasmin to Kevin</span>
+          <span class="hidden sm:inline">&middot;</span>
+          <span>December 2026 &rarr; Every Tomorrow That Follows</span>
+        </div>
+
+        <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-medium tracking-[0.06em] text-parchment leading-[1.08]">
+          A THOUSAND<br />
+          <span class="text-gold italic font-editorial font-normal">Tomorrows</span>
+        </h1>
+        <p class="font-editorial italic text-xl sm:text-2xl text-parchment/85 mt-3 tracking-wide">
+          And Every Lifetime After.
+        </p>
+      </div>
+
+      <!-- Hero Photo Frame -->
+      <div class="w-full max-w-sm sm:max-w-md mx-auto mb-12">
+        <div class="relative p-2.5 bg-parchment/95 rounded-sm shadow-2xl rotate-[-1deg] hover:rotate-0 transition-transform duration-700 cursor-pointer" data-lightbox-src="WhatsApp Image 2026-12-31 at 12.21.48 AM (2).jpeg" data-lightbox-caption="To my favorite unexpected chapter — Yasmin &amp; Kevin">
+          <div class="aspect-[4/5] w-full overflow-hidden rounded-[2px] bg-wine-deep">
+            <img src="WhatsApp Image 2026-12-31 at 12.21.48 AM (2).jpeg" alt="Yasmin and Kevin standing by the lake at dusk" class="w-full h-full object-cover object-top photo-img" />
+          </div>
+          <p class="font-script text-wine text-xl text-center pt-2.5 pb-0.5">To my favorite unexpected chapter</p>
+        </div>
+      </div>
+
+      <!-- Opening Letter -->
+      <div class="w-full max-w-2xl mx-auto scallop-card paper-texture px-7 sm:px-12 py-12 sm:py-14">
+        <div class="flex justify-center mb-6">
+          <div class="wax-seal w-12 h-12 rounded-full flex items-center justify-center text-gold-light font-serif text-sm tracking-widest">
+            Y&amp;K
+          </div>
+        </div>
+        <p class="text-center text-xs tracking-[0.26em] uppercase text-wine/70 font-medium mb-6">
+          1. The Opening &mdash; Welcome to Our Little Universe
+        </p>
+        <div class="font-editorial text-lg sm:text-[1.22rem] leading-[1.85] text-charcoal space-y-4">
+          <p class="font-serif italic text-2xl text-wine">To Kevin,</p>
+          <p>If I could keep just one gift from 2026 and carry it into every year that follows, I wouldn't have to think twice.</p>
+          <p class="font-semibold text-wine">It would be you.</p>
+          <p>Welcome to a little world I made just for you.</p>
+          <p>This isn't just a collection of photographs, dates, or songs. It's a little piece of my heart, carefully put together to remind you of something I never want you to forget.</p>
+          <p>Out of everything 2026 brought into my life, you became my favorite unexpected chapter.</p>
+          <p>I wanted to give you something that would hold a little of what words sometimes struggle to explain: how happy I am that I met you, how much I treasure having you in my life, and how excited I am about everything we haven't experienced yet.</p>
+          <p>So take your time. Explore our little universe. Every corner has something to tell you.</p>
+          <p>And remember, this isn't the end-of-year celebration of a story that is over.</p>
+          <p class="italic text-wine">It's a celebration of a story I hope we get to keep writing.</p>
+          <div class="pt-4">
+            <p class="text-base text-charcoal/80">With all my love,</p>
+            <p class="font-script text-4xl text-wine mt-1">Yasmin.</p>
+          </div>
+        </div>
+
+        <div class="mt-10 text-center">
+          <a href="#gifts-hub" class="inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-wine text-parchment font-serif tracking-[0.2em] text-xs sm:text-sm uppercase hover:bg-wine-light transition-all shadow-lg hover:-translate-y-0.5">
+            <span>[ENTER OUR UNIVERSE]</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 2. GIFTS HUB (2x2 Grid — exact numbering 1 / 2 / 3 / 4) -->
+      <div id="gifts-hub" class="w-full max-w-xl mx-auto mt-20">
+        <div class="scallop-card paper-texture px-8 py-10 text-center">
+          <p class="font-serif text-3xl sm:text-4xl font-bold tracking-[0.14em] text-wine">GIFTS</p>
+          <p class="font-script text-2xl text-wine/80 -mt-1 mb-8">nothing new, still you</p>
+          <div class="grid grid-cols-2 gap-4 sm:gap-5 max-w-xs mx-auto">
+            <a href="#wrapped" class="group aspect-square rounded-2xl bg-gradient-to-br from-wine-light to-wine-deep text-parchment shadow-lg flex flex-col items-center justify-center border border-gold/25 hover:border-gold hover:-translate-y-1 transition-all">
+              <span class="font-serif text-4xl sm:text-5xl font-bold text-gold-light group-hover:scale-110 transition-transform">1</span>
+              <span class="text-[11px] tracking-[0.2em] uppercase mt-1 text-parchment/85">Wrapped</span>
+            </a>
+            <a href="#museum" class="group aspect-square rounded-2xl bg-gradient-to-br from-wine-light to-wine-deep text-parchment shadow-lg flex flex-col items-center justify-center border border-gold/25 hover:border-gold hover:-translate-y-1 transition-all">
+              <span class="font-serif text-4xl sm:text-5xl font-bold text-gold-light group-hover:scale-110 transition-transform">2</span>
+              <span class="text-[11px] tracking-[0.2em] uppercase mt-1 text-parchment/85">Highlights</span>
+            </a>
+            <a href="#bucket-list" class="group aspect-square rounded-2xl bg-gradient-to-br from-wine-light to-wine-deep text-parchment shadow-lg flex flex-col items-center justify-center border border-gold/25 hover:border-gold hover:-translate-y-1 transition-all">
+              <span class="font-serif text-4xl sm:text-5xl font-bold text-gold-light group-hover:scale-110 transition-transform">3</span>
+              <span class="text-[11px] tracking-[0.2em] uppercase mt-1 text-parchment/85">Bucket List</span>
+            </a>
+            <a href="#soundtrack" class="group aspect-square rounded-2xl bg-gradient-to-br from-wine-light to-wine-deep text-parchment shadow-lg flex flex-col items-center justify-center border border-gold/25 hover:border-gold hover:-translate-y-1 transition-all">
+              <span class="font-serif text-4xl sm:text-5xl font-bold text-gold-light group-hover:scale-110 transition-transform">4</span>
+              <span class="text-[11px] tracking-[0.2em] uppercase mt-1 text-parchment/85">Our Song</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. OUR 2026 WRAPPED — THE YEAR THAT FOUND US -->
+    <section id="wrapped" class="py-24 px-4 sm:px-6">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-14">
+          <p class="text-xs tracking-[0.28em] uppercase text-gold mb-3">Gift 01 &middot; Archive</p>
+          <h2 class="font-serif text-4xl sm:text-5xl text-parchment">Our 2026 <span class="italic text-gold">Wrapped</span></h2>
+          <p class="font-editorial italic text-xl text-parchment/80 mt-2">The Year That Found Us</p>
+          <p class="text-sm text-parchment/75 mt-4 max-w-xl mx-auto leading-relaxed">
+            A year of unexpected chapters. One extraordinary person. A story worth keeping.<br />
+            2026 had its own plans for me. But somewhere between all those chapters, it brought me you.
+          </p>
+        </div>
+
+        <!-- Clean, text-only balanced cards -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="bg-wine/75 border border-gold/25 rounded-2xl p-6 hover:border-gold/60 transition-all flex flex-col justify-center">
+            <p class="text-[11px] uppercase tracking-[0.2em] text-gold mb-2">My favorite plot twist</p>
+            <p class="font-serif text-2xl text-parchment">Meeting you, Kevin.</p>
+          </div>
+          <div class="bg-wine/75 border border-gold/25 rounded-2xl p-6 hover:border-gold/60 transition-all flex flex-col justify-center">
+            <p class="text-[11px] uppercase tracking-[0.2em] text-gold mb-2">The most important date</p>
+            <p class="font-serif text-xl text-parchment">October 17, 2026 &mdash; The day we officially became us.</p>
+          </div>
+          <div class="bg-wine/75 border border-gold/25 rounded-2xl p-6 hover:border-gold/60 transition-all flex flex-col justify-center">
+            <p class="text-[11px] uppercase tracking-[0.2em] text-gold mb-2">The moment I would replay</p>
+            <p class="font-serif text-xl text-parchment">The moment you asked me to be your girlfriend.</p>
+          </div>
+          <div class="bg-wine/75 border border-gold/25 rounded-2xl p-6 hover:border-gold/60 transition-all flex flex-col justify-center">
+            <p class="text-[11px] uppercase tracking-[0.2em] text-gold mb-2">My favorite new chapter</p>
+            <p class="font-serif text-3xl italic text-gold-light">Us.</p>
+          </div>
+          <div class="bg-wine/75 border border-gold/25 rounded-2xl p-6 hover:border-gold/60 transition-all flex flex-col justify-center">
+            <p class="text-[11px] uppercase tracking-[0.2em] text-gold mb-2">The person I want in my next chapter</p>
+            <p class="font-serif text-2xl text-parchment">Still you.</p>
+          </div>
+          <div class="bg-wine/75 border border-gold/25 rounded-2xl p-6 hover:border-gold/60 transition-all flex flex-col justify-center">
+            <p class="text-[11px] uppercase tracking-[0.2em] text-gold mb-2">My 2026 award</p>
+            <p class="font-serif text-xl text-parchment">The Most Beautiful Unexpected Gift of the Year: Kevin.</p>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3 bg-gradient-to-r from-wine to-wine-light border border-gold/30 rounded-2xl p-6 sm:p-8 text-center">
+            <p class="text-[11px] uppercase tracking-[0.24em] text-gold mb-2">My favorite realization</p>
+            <p class="font-editorial italic text-2xl sm:text-3xl text-parchment">
+              "Sometimes, the best things in life aren't planned. They simply find their way to you."
+            </p>
+          </div>
+        </div>
+
+        <p class="text-center font-editorial italic text-xl text-gold-light mt-10">
+          2026, you were quite a year. But you gave me him, and that makes you unforgettable.
+        </p>
+
+        <!-- OUR STORY, IN DATES -->
+        <div class="mt-20">
+          <div class="text-center mb-12">
+            <h3 class="font-serif text-3xl sm:text-4xl text-parchment tracking-wide">Our Story, <span class="italic text-gold">in Dates</span></h3>
+            <div class="w-16 h-[1px] bg-gold/60 mx-auto mt-4"></div>
+          </div>
+
+          <!-- Feature Card: Our brightest 2026 moments -->
+          <div class="max-w-sm mx-auto mb-16">
+            <div class="relative p-2.5 bg-parchment/95 rounded-sm shadow-2xl rotate-[1deg] hover:rotate-0 transition-transform duration-700 cursor-pointer" data-lightbox-src="WhatsApp Image 2026-12-31 at 12.21.47 AM (1).jpeg" data-lightbox-caption="Our brightest 2026 moments">
+              <div class="aspect-square w-full overflow-hidden rounded-[2px] bg-wine-deep">
+                <img src="WhatsApp Image 2026-12-31 at 12.21.47 AM (1).jpeg" alt="Our brightest 2026 moments" class="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105 photo-img" />
+              </div>
+              <p class="font-script text-wine text-2xl text-center pt-2.5 pb-1">Our brightest 2026 moments</p>
+            </div>
+          </div>
+
+          <!-- Timeline Dates -->
+          <div class="relative max-w-3xl mx-auto">
+            <div class="hidden sm:block absolute left-1/2 top-0 bottom-0 w-[1px] bg-gradient-to-b from-transparent via-gold/50 to-transparent -translate-x-1/2"></div>
+
+            <div class="space-y-10 sm:space-y-12">
+              <div class="relative grid sm:grid-cols-2 gap-6 items-center">
+                <div class="sm:text-right sm:pr-10">
+                  <p class="text-xs uppercase tracking-[0.22em] text-gold">September 11, 2026</p>
+                  <h4 class="font-serif text-2xl text-parchment mt-1">The Beginning</h4>
+                  <p class="text-sm text-parchment/75 mt-2 leading-relaxed">The day our story first began. A small beginning that would become something so special to me.</p>
+                </div>
+                <div class="hidden sm:flex absolute left-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-gold border-4 border-wine-velvet"></div>
+                <div class="sm:pl-10">
+                  <div class="w-36 h-36 sm:w-40 sm:h-40 rounded-xl overflow-hidden border border-gold/30 shadow-lg sm:mr-auto mx-auto cursor-pointer" data-lightbox-src="WhatsApp Image 2026-12-31 at 12.21.48 AM (1).jpeg" data-lightbox-caption="September 11, 2026 — The Beginning">
+                    <img src="WhatsApp Image 2026-12-31 at 12.21.48 AM (1).jpeg" alt="September 11, 2026 — The Beginning" class="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500 photo-img" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="relative grid sm:grid-cols-2 gap-6 items-center">
+                <div class="order-2 sm:order-1 sm:pr-10">
+                  <div class="w-36 h-36 sm:w-40 sm:h-40 rounded-xl overflow-hidden border border-gold/30 shadow-lg sm:ml-auto mx-auto cursor-pointer" data-lightbox-src="WhatsApp Image 2026-12-31 at 12.21.47 AM (3).jpeg" data-lightbox-caption="September 25, 2026 — The First Meeting">
+                    <img src="WhatsApp Image 2026-12-31 at 12.21.47 AM (3).jpeg" alt="September 25, 2026 — The First Meeting" class="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500 photo-img" />
+                  </div>
+                </div>
+                <div class="hidden sm:flex absolute left-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-gold border-4 border-wine-velvet"></div>
+                <div class="order-1 sm:order-2 sm:pl-10">
+                  <p class="text-xs uppercase tracking-[0.22em] text-gold">September 25, 2026</p>
+                  <h4 class="font-serif text-2xl text-parchment mt-1">The First Meeting</h4>
+                  <p class="text-sm text-parchment/75 mt-2 leading-relaxed">The day we finally met in person. A face, a presence, and a moment that became part of our story.</p>
+                </div>
+              </div>
+
+              <div class="relative grid sm:grid-cols-2 gap-6 items-center">
+                <div class="sm:text-right sm:pr-10">
+                  <p class="text-xs uppercase tracking-[0.22em] text-gold">October 2, 2026</p>
+                  <h4 class="font-serif text-2xl text-parchment mt-1">Our First Kiss</h4>
+                  <p class="text-sm text-parchment/75 mt-2 leading-relaxed">A little moment that earned a permanent place in my collection of memories.</p>
+                </div>
+                <div class="hidden sm:flex absolute left-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-gold border-4 border-wine-velvet"></div>
+                <div class="sm:pl-10">
+                  <div class="w-36 h-36 sm:w-40 sm:h-40 rounded-xl overflow-hidden border border-gold/30 shadow-lg sm:mr-auto mx-auto cursor-pointer" data-lightbox-src="WhatsApp Image 2026-12-31 at 12.21.46 AM (3).jpeg" data-lightbox-caption="October 2, 2026 — Our First Kiss">
+                    <img src="WhatsApp Image 2026-12-31 at 12.21.46 AM (3).jpeg" alt="October 2, 2026 — Our First Kiss" class="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500 photo-img" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="relative grid sm:grid-cols-2 gap-6 items-center">
+                <div class="order-2 sm:order-1 sm:pr-10">
+                  <div class="w-36 h-36 sm:w-40 sm:h-40 rounded-xl overflow-hidden border-2 border-gold shadow-xl sm:ml-auto mx-auto cursor-pointer" data-lightbox-src="WhatsApp Image 2026-12-31 at 12.21.48 AM.jpeg" data-lightbox-caption="October 17, 2026 — The Day We Became Officially Us">
+                    <img src="WhatsApp Image 2026-12-31 at 12.21.48 AM.jpeg" alt="October 17, 2026 — The Day We Became Officially Us" class="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500 photo-img" />
+                  </div>
+                </div>
+                <div class="hidden sm:flex absolute left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-gold-light border-4 border-wine-velvet shadow-[0_0_16px_#C8A464]"></div>
+                <div class="order-1 sm:order-2 sm:pl-10">
+                  <p class="text-xs uppercase tracking-[0.22em] text-gold-light font-semibold">October 17, 2026</p>
+                  <h4 class="font-serif text-2xl text-gold-light mt-1">The Day We Became Officially Us</h4>
+                  <p class="text-sm text-parchment/85 mt-2 leading-relaxed">The day you asked me to be your girlfriend. My favorite milestone of 2026.</p>
+                </div>
+              </div>
+
+              <div class="relative grid sm:grid-cols-2 gap-6 items-center">
+                <div class="sm:text-right sm:pr-10">
+                  <p class="text-xs uppercase tracking-[0.22em] text-gold">December 31, 2026</p>
+                  <h4 class="font-serif text-2xl text-parchment mt-1">The Next Chapter</h4>
+                  <p class="text-sm text-parchment/75 mt-2 leading-relaxed">One year ends, another begins, and I get to enter it with you.</p>
+                </div>
+                <div class="hidden sm:flex absolute left-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-gold border-4 border-wine-velvet"></div>
+                <div class="sm:pl-10">
+                  <div class="w-36 h-36 sm:w-40 sm:h-40 rounded-xl overflow-hidden border border-gold/30 shadow-lg sm:mr-auto mx-auto cursor-pointer" data-lightbox-src="WhatsApp Image 2026-12-31 at 12.21.47 AM (1).jpeg" data-lightbox-caption="December 31, 2026 — The Next Chapter">
+                    <img src="WhatsApp Image 2026-12-31 at 12.21.47 AM (1).jpeg" alt="December 31, 2026 — The Next Chapter" class="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500 photo-img" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 17.10.2026 — THE DAY WE BECAME US -->
+    <section id="oct17" class="py-24 px-4 sm:px-6 bg-wine-deep/75 border-y border-gold/20">
+      <div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+        <div>
+          <p class="text-xs tracking-[0.28em] uppercase text-gold mb-3">Milestone</p>
+          <p class="font-serif text-5xl sm:text-7xl font-semibold text-gold tracking-wider leading-none">17.10.2026</p>
+          <h2 class="font-serif text-2xl sm:text-3xl tracking-[0.14em] uppercase text-parchment mt-4 mb-8">The Day We Became Us</h2>
+          <div class="font-editorial text-lg sm:text-xl leading-[1.8] text-parchment/85 space-y-4">
+            <p>There are moments in life that don't look extraordinary to anyone else, but somehow become unforgettable to you.</p>
+            <p>For me, this is one of them.</p>
+            <p class="italic text-gold-light">The day you asked me to be your girlfriend.</p>
+            <p>It wasn't just a question. It was the beginning of something we could finally call ours. A new little world, a new chapter, a new reason to look forward to tomorrow.</p>
+            <p>If I could put one moment in a little glass box and keep it forever, this would be one of the first things I'd protect.</p>
+            <p class="font-serif italic text-gold text-2xl pt-2">I'd choose that memory again. And I'd choose you again.</p>
+          </div>
+        </div>
+        <div class="flex justify-center">
+          <div class="relative p-3 bg-parchment/95 rounded-sm shadow-2xl max-w-sm w-full cursor-pointer" data-lightbox-src="WhatsApp Image 2026-12-31 at 12.21.48 AM.jpeg" data-lightbox-caption="October 17, 2026 — Officially Us">
+            <div class="aspect-[3/4] overflow-hidden bg-wine-deep">
+              <img src="WhatsApp Image 2026-12-31 at 12.21.48 AM.jpeg" alt="October 17, 2026 formal portrait" class="w-full h-full object-cover object-top photo-img" />
+            </div>
+            <div class="text-center pt-3 pb-1">
+              <p class="font-serif tracking-[0.2em] text-xs uppercase text-wine">October 17, 2026</p>
+              <p class="font-script text-2xl text-wine/80">Officially us</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. THE MUSEUM OF US (ALL 9 EXHIBITS) -->
+    <section id="museum" class="py-24 px-4 sm:px-6">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-12">
+          <p class="text-xs tracking-[0.28em] uppercase text-gold mb-3">Gift 02 &middot; Highlights</p>
+          <h2 class="font-serif text-4xl sm:text-5xl text-parchment">The Museum <span class="italic text-gold">of Us</span></h2>
+          <p class="font-editorial italic text-xl text-parchment/80 mt-2">An exhibition of moments I never want to lose.</p>
+        </div>
+
+        <!-- Featured Interactive Carousel -->
+        <div class="scallop-card paper-texture px-5 sm:px-10 py-10 sm:py-12 mb-12">
+          <div class="grid md:grid-cols-12 gap-8 items-center">
+            <div class="md:col-span-7 relative">
+              <div id="museum-main-frame" class="aspect-[4/5] sm:aspect-[4/3] w-full overflow-hidden rounded-lg bg-wine-deep shadow-xl border-4 border-parchment-dark cursor-pointer">
+                <img id="museum-photo" src="WhatsApp Image 2026-12-31 at 12.21.48 AM (1).jpeg" alt="Exhibit photograph" class="w-full h-full object-cover object-top transition-all duration-500 photo-img" />
+              </div>
+              <button id="museum-prev" type="button" aria-label="Previous exhibit" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-wine/85 text-gold-light border border-gold/40 flex items-center justify-center hover:bg-wine transition-all shadow-lg">&#8592;</button>
+              <button id="museum-next" type="button" aria-label="Next exhibit" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-wine/85 text-gold-light border border-gold/40 flex items-center justify-center hover:bg-wine transition-all shadow-lg">&#8594;</button>
+            </div>
+            <div class="md:col-span-5 text-center md:text-left">
+              <p id="museum-num" class="text-xs tracking-[0.26em] uppercase text-wine/70 font-semibold mb-2">EXHIBIT 001</p>
+              <h3 id="museum-title" class="font-serif text-3xl text-wine mb-4">THE BEGINNING</h3>
+              <div class="w-12 h-[2px] bg-gold mb-5 mx-auto md:mx-0"></div>
+              <p id="museum-desc" class="font-editorial text-xl leading-relaxed text-charcoal/90 italic">
+                Every beautiful story has a first page. I'm so glad ours exists.
+              </p>
+              <p class="text-[11px] uppercase tracking-[0.18em] text-wine/55 mt-6">Click photograph to view full size</p>
+            </div>
+          </div>
+          <div id="museum-dots" class="flex items-center justify-center gap-2.5 mt-8"></div>
+          <div class="mt-8 pt-6 border-t border-wine/15 text-center max-w-xl mx-auto">
+            <p class="text-[11px] tracking-[0.25em] uppercase text-gold-dark font-semibold mb-1">Curator's Note</p>
+            <p class="font-editorial italic text-lg text-charcoal/80">
+              This exhibition is permanently open, and new memories are always welcome.
+            </p>
+          </div>
+        </div>
+
+        <!-- Full 3-Column Gallery Grid of ALL 9 Exhibits -->
+        <div id="museum-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- 6. THE CONSTELLATION OF US (5 NUMBERED STARS) -->
+    <section id="constellation" class="py-24 px-4 sm:px-6 bg-wine-deep/90 border-y border-gold/15">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-10">
+          <p class="text-xs tracking-[0.28em] uppercase text-gold mb-3">Written in the Sky</p>
+          <h2 class="font-serif text-4xl sm:text-5xl text-parchment">The Constellation <span class="italic text-gold">of Us</span></h2>
+          <p class="font-editorial italic text-xl text-parchment/80 mt-2">
+            Somewhere in this enormous universe, our paths crossed.
+          </p>
+          <p class="text-xs text-gold/80 tracking-[0.18em] uppercase mt-4">Tap or hover each numbered star (01 &ndash; 05) to read its memory</p>
+        </div>
+
+        <div class="grid md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-7 bg-wine-velvet/95 border border-gold/30 rounded-2xl p-4 sm:p-6 shadow-2xl">
+            <svg viewBox="0 0 620 340" class="w-full h-auto" role="img" aria-label="Interactive Constellation of Us">
+              <!-- Connecting Gold Lines -->
+              <g stroke="#C8A464" stroke-opacity="0.55" stroke-width="1.8" stroke-dasharray="5 5">
+                <line x1="85" y1="235" x2="195" y2="150" />
+                <line x1="195" y1="150" x2="310" y2="215" />
+                <line x1="310" y1="215" x2="425" y2="105" />
+                <line x1="425" y1="105" x2="535" y2="180" />
+              </g>
+              <!-- Decorative Background Stars -->
+              <g fill="#F6EFE4" opacity="0.35">
+                <circle cx="50" cy="60" r="1.5" /><circle cx="150" cy="40" r="1.2" /><circle cx="280" cy="55" r="1.6" />
+                <circle cx="480" cy="45" r="1.2" /><circle cx="575" cy="95" r="1.3" /><circle cx="130" cy="295" r="1.2" />
+                <circle cx="380" cy="290" r="1.6" /><circle cx="510" cy="275" r="1.1" /><circle cx="240" cy="285" r="1" />
+              </g>
+
+              <!-- 5 Numbered Interactive Stars (Directly rendered in SVG so always visible) -->
+              <g class="star-node" data-star="0">
+                <circle cx="85" cy="235" r="19" fill="#C8A464" opacity="0.22" />
+                <circle cx="85" cy="235" r="12" fill="#3A1220" stroke="#E3C892" stroke-width="2" />
+                <text x="85" y="239" text-anchor="middle" fill="#F6EFE4" font-size="11" font-weight="600">01</text>
+                <text x="85" y="268" text-anchor="middle" fill="#C8A464" font-size="10" letter-spacing="1">SEP 11</text>
+              </g>
+
+              <g class="star-node" data-star="1">
+                <circle cx="195" cy="150" r="19" fill="#C8A464" opacity="0.22" />
+                <circle cx="195" cy="150" r="12" fill="#3A1220" stroke="#E3C892" stroke-width="2" />
+                <text x="195" y="154" text-anchor="middle" fill="#F6EFE4" font-size="11" font-weight="600">02</text>
+                <text x="195" y="183" text-anchor="middle" fill="#C8A464" font-size="10" letter-spacing="1">SEP 25</text>
+              </g>
+
+              <g class="star-node" data-star="2">
+                <circle cx="310" cy="215" r="19" fill="#C8A464" opacity="0.22" />
+                <circle cx="310" cy="215" r="12" fill="#3A1220" stroke="#E3C892" stroke-width="2" />
+                <text x="310" y="219" text-anchor="middle" fill="#F6EFE4" font-size="11" font-weight="600">03</text>
+                <text x="310" y="248" text-anchor="middle" fill="#C8A464" font-size="10" letter-spacing="1">OCT 02</text>
+              </g>
+
+              <g class="star-node" data-star="3">
+                <circle cx="425" cy="105" r="24" fill="#E3C892" opacity="0.28" />
+                <circle cx="425" cy="105" r="14" fill="#C8A464" stroke="#F6EFE4" stroke-width="2" />
+                <text x="425" y="109" text-anchor="middle" fill="#2A0D16" font-size="12" font-weight="700">04</text>
+                <text x="425" y="142" text-anchor="middle" fill="#E3C892" font-size="10" font-weight="600" letter-spacing="1">OCT 17</text>
+              </g>
+
+              <g class="star-node" data-star="4">
+                <circle cx="535" cy="180" r="19" fill="#C8A464" opacity="0.22" />
+                <circle cx="535" cy="180" r="12" fill="#3A1220" stroke="#E3C892" stroke-width="2" />
+                <text x="535" y="184" text-anchor="middle" fill="#F6EFE4" font-size="11" font-weight="600">05</text>
+                <text x="535" y="213" text-anchor="middle" fill="#C8A464" font-size="10" letter-spacing="1">DEC 31</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="md:col-span-5">
+            <div class="bg-wine/85 border border-gold/35 rounded-2xl p-7 shadow-xl min-h-[210px] flex flex-col justify-center">
+              <p id="star-label" class="text-xs tracking-[0.25em] uppercase text-gold mb-2">STAR 04 &mdash; OCTOBER 17</p>
+              <h3 id="star-title" class="font-serif text-2xl sm:text-3xl text-parchment mb-3">Officially Us</h3>
+              <p id="star-desc" class="font-editorial text-xl text-parchment/85 italic leading-relaxed">
+                The day we officially became us. My favorite star in this constellation.
+              </p>
+            </div>
+            <div class="mt-6 text-center md:text-left">
+              <p class="text-[11px] uppercase tracking-[0.22em] text-gold/70">Constellation Name</p>
+              <p class="font-serif text-xl text-gold-light tracking-wider mt-1">US, SOMEWHERE BETWEEN THE STARS.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. THE 2026 LOTTERY -->
+    <section id="lottery" class="py-24 px-4 sm:px-6">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-12">
+          <p class="text-xs tracking-[0.28em] uppercase text-gold mb-3">Interactive Game</p>
+          <h2 class="font-serif text-4xl sm:text-5xl text-parchment">The 2026 <span class="italic text-gold">Lottery</span></h2>
+          <p class="font-editorial italic text-xl text-parchment/80 mt-2">What I Won This Year</p>
+          <p class="text-sm text-parchment/75 mt-3 max-w-lg mx-auto">
+            Scratch with your finger/mouse &mdash; or tap the button below &mdash; to uncover all 6 winning tickets.
+          </p>
+        </div>
+
+        <div id="lottery-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <div class="text-center mt-10">
+          <button id="reveal-all-tickets" type="button" class="px-6 py-2.5 rounded-full border border-gold/40 text-gold text-xs uppercase tracking-[0.2em] hover:bg-gold/10 transition-colors">
+            Reveal All Tickets
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. THE SOUNDTRACK OF OUR LITTLE UNIVERSE (ALL 4 SONGS) -->
+    <section id="soundtrack" class="py-24 px-4 sm:px-6 bg-wine-deep/75 border-y border-gold/20">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-12">
+          <p class="text-xs tracking-[0.28em] uppercase text-gold mb-3">Gift 04 &middot; Our Song</p>
+          <h2 class="font-serif text-4xl sm:text-5xl text-parchment">The Soundtrack of <span class="italic text-gold">Our Little Universe</span></h2>
+          <p class="font-editorial italic text-xl text-parchment/80 mt-2">Some feelings have their own soundtrack.</p>
+        </div>
+
+        <div class="bg-wine/90 border border-gold/30 rounded-3xl p-6 sm:p-10 shadow-2xl">
+          <div class="grid md:grid-cols-12 gap-8 items-center">
+            <div class="md:col-span-5 flex flex-col items-center">
+              <div id="vinyl-disc" class="w-48 h-48 sm:w-56 sm:h-56 rounded-full bg-gradient-to-br from-[#191516] via-[#0B090A] to-[#261E20] border-4 border-gold/30 shadow-2xl flex items-center justify-center relative vinyl-spin vinyl-paused">
+                <div class="absolute inset-4 rounded-full border border-white/5"></div>
+                <div class="absolute inset-8 rounded-full border border-white/5"></div>
+                <div class="absolute inset-12 rounded-full border border-white/5"></div>
+                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-wine-light to-wine-deep border-2 border-gold flex flex-col items-center justify-center text-center p-2">
+                  <span id="vinyl-num" class="text-[9px] tracking-[0.2em] uppercase text-gold">TRACK 01</span>
+                  <span class="font-script text-parchment text-base leading-tight">Y&amp;K</span>
+                </div>
+              </div>
+              <div class="mt-6 flex items-center gap-4">
+                <button id="player-prev" type="button" class="w-10 h-10 rounded-full border border-gold/35 text-gold flex items-center justify-center hover:bg-gold/10" aria-label="Previous track">&#9664;</button>
+                <button id="player-play" type="button" class="px-6 py-2.5 rounded-full bg-gold text-wine-deep font-semibold text-xs uppercase tracking-[0.2em] hover:bg-gold-light transition-colors shadow-lg">Play</button>
+                <button id="player-next" type="button" class="w-10 h-10 rounded-full border border-gold/35 text-gold flex items-center justify-center hover:bg-gold/10" aria-label="Next track">&#9654;</button>
+              </div>
+            </div>
+
+            <div class="md:col-span-7">
+              <div class="mb-5 pb-4 border-b border-gold/20">
+                <p id="now-tag" class="text-[10px] tracking-[0.24em] uppercase text-gold mb-1">TRACK 01 &mdash; OUR OPENING SONG</p>
+                <h3 id="now-title" class="font-serif text-2xl sm:text-3xl text-parchment">Heaven Baby</h3>
+                <p id="now-artist" class="text-sm text-gold-light mt-0.5">Ayra Starr ft. ZAYN</p>
+                <p id="now-desc" class="font-editorial italic text-lg text-parchment/80 mt-2">
+                  For the beautiful feeling of having someone special in your world.
+                </p>
+                <div class="flex flex-wrap gap-3 mt-4">
+                  <a id="now-spotify" href="https://open.spotify.com/search/Heaven%20Baby%20Ayra%20Starr%20ZAYN" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#1DB954]/20 border border-[#1DB954]/50 text-[#9CF2B7] text-xs hover:bg-[#1DB954]/30 transition-colors">
+                    Open on Spotify &#8599;
+                  </a>
+                  <a id="now-youtube" href="https://www.youtube.com/results?search_query=Heaven+Baby+Ayra+Starr+ZAYN" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-600/20 border border-red-400/50 text-red-200 text-xs hover:bg-red-600/30 transition-colors">
+                    Watch on YouTube &#8599;
+                  </a>
+                </div>
+              </div>
+              <div id="track-list" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-gold/20 text-center max-w-xl mx-auto">
+            <p class="text-[11px] uppercase tracking-[0.24em] text-gold mb-2">A Little Note</p>
+            <p class="font-editorial italic text-lg text-parchment/85 leading-relaxed">
+              Kevin, if our story ever becomes a film, I hope these songs play somewhere in the background. Some songs end. Some memories don't.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. OUR SHOW OF THE YEAR -->
+    <section id="show" class="py-24 px-4 sm:px-6">
+      <div class="max-w-xl mx-auto">
+        <div class="scallop-card paper-texture px-8 py-12 text-center border border-gold/30">
+          <p class="text-[11px] tracking-[0.28em] uppercase text-wine/70 mb-2">Our Show of the Year &mdash; 2026</p>
+          <h2 class="font-serif text-4xl sm:text-5xl text-wine tracking-wide leading-tight">
+            EMILY<br /><span class="italic font-editorial font-normal text-3xl sm:text-4xl">in</span> PARIS
+          </h2>
+          <div class="w-14 h-[1px] bg-gold mx-auto my-6"></div>
+          <p class="font-editorial text-xl text-charcoal/85 leading-relaxed mb-6">
+            A little reminder that every story has its own plot twists, unexpected encounters, and beautiful new chapters. And if I had to choose my favorite storyline from this year, it would still be ours.
+          </p>
+          <span class="inline-block px-5 py-2 rounded-full bg-wine text-gold-light text-xs tracking-[0.2em] uppercase">
+            Our story gets renewed for another season: 2027.
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. OUR 2027 BUCKET LIST (ALL 8 + BONUS) -->
+    <section id="bucket-list" class="py-24 px-4 sm:px-6 bg-wine-deep/75 border-y border-gold/20">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-10">
+          <p class="text-xs tracking-[0.28em] uppercase text-gold mb-3">Gift 03 &middot; Shared Promises</p>
+          <h2 class="font-serif text-4xl sm:text-5xl text-parchment">Our 2027 <span class="italic text-gold">Bucket List</span></h2>
+          <p class="font-editorial italic text-xl text-parchment/80 mt-2">Things We Haven't Done Yet</p>
+          <div class="mt-5 max-w-xs mx-auto">
+            <div class="flex justify-between text-xs text-gold-light mb-1.5">
+              <span>Progress</span>
+              <span id="bucket-progress-text">0 / 9 completed</span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-wine border border-gold/25 overflow-hidden">
+              <div id="bucket-progress-bar" class="h-full bg-gradient-to-r from-gold-dark via-gold to-gold-light w-0 transition-all duration-300"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="bucket-list-container" class="scallop-card paper-texture px-6 sm:px-10 py-10 space-y-3.5"></div>
+      </div>
+    </section>
+
+    <!-- 11. THE UNOFFICIAL CONTRACT OF US -->
+    <section id="contract" class="py-24 px-4 sm:px-6">
+      <div class="max-w-3xl mx-auto">
+        <div class="scallop-card paper-texture px-7 sm:px-12 py-12 border-4 border-double border-gold/60">
+          <div class="text-center border-b border-wine/20 pb-6 mb-8">
+            <p class="text-[11px] tracking-[0.28em] uppercase text-wine/70 mb-2">Official Archive</p>
+            <h2 class="font-serif text-3xl sm:text-4xl text-wine tracking-wide">The Unofficial Contract of Us</h2>
+            <p class="font-editorial italic text-lg text-charcoal/80 mt-2">A lifetime agreement between Yasmin and Kevin.</p>
+          </div>
+
+          <div class="space-y-4 font-editorial text-lg text-charcoal leading-relaxed">
+            <div><span class="font-serif font-semibold text-wine text-sm tracking-[0.15em] uppercase">Article I &mdash; The Adventures:</span> Both parties agree to remain open to spontaneous plans, unusual ideas, unexpected destinations, and occasional beautiful chaos.</div>
+            <div><span class="font-serif font-semibold text-wine text-sm tracking-[0.15em] uppercase">Article II &mdash; The Conversations:</span> Long conversations are encouraged. Random thoughts are welcome. There is no limit on sharing unnecessary details.</div>
+            <div><span class="font-serif font-semibold text-wine text-sm tracking-[0.15em] uppercase">Article III &mdash; The Little Things:</span> Small gestures count. Thoughtfulness counts. Remembering the little details counts.</div>
+            <div><span class="font-serif font-semibold text-wine text-sm tracking-[0.15em] uppercase">Article IV &mdash; The Growth:</span> Both parties agree to support each other's dreams, respect each other's individuality, and never stop learning about one another.</div>
+            <div><span class="font-serif font-semibold text-wine text-sm tracking-[0.15em] uppercase">Article V &mdash; The Laughter:</span> Laughter must remain an important part of the agreement. Silly jokes, inside jokes, and laughing at things nobody else understands are highly encouraged.</div>
+            <div><span class="font-serif font-semibold text-wine text-sm tracking-[0.15em] uppercase">Article VI &mdash; The Future:</span> Both parties are invited to keep imagining beautiful tomorrows together, one chapter at a time.</div>
+            <div><span class="font-serif font-semibold text-wine text-sm tracking-[0.15em] uppercase">Article VII &mdash; The Forever Clause:</span> <span class="italic font-semibold text-wine">No expiry date is requested.</span></div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-8 mt-10 pt-8 border-t border-wine/20 items-end">
+            <div class="text-center">
+              <p class="font-script text-4xl text-wine mb-1">Yasmin</p>
+              <div class="border-t border-charcoal/40 pt-2">
+                <p class="text-xs font-semibold uppercase tracking-[0.14em] text-wine">Yasmin &mdash; Chief of Loving Kevin.</p>
+              </div>
+            </div>
+            <div class="text-center">
+              <div id="kevin-signed-area" class="min-h-[60px] flex flex-col items-center justify-center gap-1">
+                <button id="cosign-btn" type="button" class="px-5 py-2.5 rounded-full bg-wine text-gold-light text-xs uppercase tracking-[0.18em] hover:bg-wine-light transition-all shadow-md">
+                  Co-Sign With Love
+                </button>
+              </div>
+              <div class="border-t border-charcoal/40 pt-2 mt-1">
+                <p class="text-xs font-semibold uppercase tracking-[0.14em] text-wine">Kevin &mdash; The person who inspired this entire document.</p>
+              </div>
+            </div>
+          </div>
+          <p class="text-center text-xs text-charcoal/65 italic mt-8">Effective from October 17, 2026, with hopes for every tomorrow that follows.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. CHAPTER 11 · SEALED ENVELOPES — OPEN WHEN... -->
+    <section id="open-when" class="py-24 px-4 sm:px-6 bg-wine-deep/75 border-y border-gold/20">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-12">
+          <p class="text-xs tracking-[0.28em] uppercase text-gold mb-3">Chapter 11 &middot; Sealed Envelopes</p>
+          <h2 class="font-serif text-4xl sm:text-5xl text-parchment">Open When...</h2>
+          <p class="font-editorial italic text-xl text-parchment/80 mt-2">Four little letters for four different moments.</p>
+        </div>
+        <div id="envelopes-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- 13. A MESSAGE FROM OUR FUTURE -->
+    <section id="future-msg" class="py-24 px-4 sm:px-6">
+      <div class="max-w-3xl mx-auto">
+        <div class="bg-wine/75 border border-gold/30 rounded-3xl px-7 sm:px-12 py-12 sm:py-14 shadow-2xl">
+          <div class="text-center mb-8">
+            <p class="text-xs tracking-[0.28em] uppercase text-gold mb-2">Time Capsule</p>
+            <h2 class="font-serif text-3xl sm:text-4xl text-parchment">A Message From Our Future</h2>
+            <p class="font-editorial italic text-lg text-gold-light mt-2">Written in 2026. Addressed to a day we haven't reached yet.</p>
+          </div>
+          <div class="font-editorial text-lg sm:text-[1.2rem] leading-[1.88] text-parchment/90 space-y-4">
+            <p class="italic text-gold-light text-2xl">Dear Future Us,</p>
+            <p>I wonder where you are right now. Maybe you're living in a place we haven't discovered yet. Maybe you've travelled to cities that are still only names on a list. Maybe you've accomplished dreams that today seem so far away.</p>
+            <p>I hope you have a thousand photographs, countless inside jokes, and stories that would take hours to tell. I hope you've watched each other grow and stayed patient, kind, and proud of each other.</p>
+            <p>Perhaps one evening, you'll come across this little website and smile &mdash; because back in 2026, I was already dreaming of a future with you.</p>
+            <p class="pt-4 font-script text-3xl text-gold-light">With love from the beginning,<br />Yasmin, December 2026.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. IF WE GET TO GROW OLD TOGETHER... -->
+    <section id="grow-old" class="py-24 px-4 sm:px-6 bg-wine-deep/80 border-y border-gold/20">
+      <div class="max-w-3xl mx-auto">
+        <div class="scallop-card paper-texture px-7 sm:px-14 py-14">
+          <div class="text-center mb-10">
+            <p class="text-xs tracking-[0.28em] uppercase text-gold-dark font-semibold mb-2">The Heart of This Website</p>
+            <h2 class="font-serif text-3xl sm:text-5xl text-wine italic">If We Get to Grow Old Together...</h2>
+            <div class="w-16 h-[1px] bg-gold mx-auto mt-5"></div>
+          </div>
+
+          <div class="max-w-xs mx-auto mb-10 p-2 bg-white/85 rounded-sm shadow-md border border-gold/30 rotate-[1deg] hover:rotate-0 transition-transform duration-500 cursor-pointer" data-lightbox-src="WhatsApp Image 2026-12-31 at 12.21.47 AM.jpeg" data-lightbox-caption="If We Get to Grow Old Together">
+            <div class="aspect-[4/3] overflow-hidden bg-wine-deep rounded-[2px]">
+              <img src="WhatsApp Image 2026-12-31 at 12.21.47 AM.jpeg" alt="Yasmin and Kevin smiling close together" class="w-full h-full object-cover object-top photo-img" />
+            </div>
+            <p class="font-script text-wine text-lg text-center pt-1.5">A lifetime, one year at a time</p>
+          </div>
+
+          <div class="font-editorial text-lg sm:text-[1.22rem] leading-[1.9] text-charcoal space-y-4">
+            <p class="font-serif italic text-2xl text-wine">Kevin,</p>
+            <p>There is something I want more than a thousand beautiful moments. <span class="font-semibold text-wine italic">I want time.</span></p>
+            <p>Time to know you in a hundred different versions of yourself. Time for adventures, quiet mornings, ordinary Tuesdays, birthdays, and stories we will tell and retell.</p>
+            <p>And someday, if life is kind enough, I want to sit beside you and say: <span class="italic text-wine">"Remember when we were younger, and I made you that little website at the end of 2026?"</span></p>
+            <p class="font-serif italic text-wine text-2xl pt-2 text-center">I don't just want a beautiful year with you. I want a beautiful lifetime, one year at a time.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15. A THOUSAND TOMORROWS — THE FINAL LETTER -->
+    <section id="final-letter" class="py-24 px-4 sm:px-6">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-10">
+          <h2 class="font-serif text-3xl sm:text-5xl text-parchment">A Thousand Tomorrows</h2>
+          <p class="font-editorial italic text-xl text-gold-light mt-1">The Final Letter</p>
+        </div>
+
+        <div class="scallop-card paper-texture px-7 sm:px-14 py-12">
+          <div class="max-w-xs mx-auto mb-8 p-2 bg-white/85 rounded-sm shadow-md border border-gold/30 rotate-[-1deg] hover:rotate-0 transition-transform duration-500 cursor-pointer" data-lightbox-src="WhatsApp Image 2026-12-31 at 12.21.46 AM (2).jpeg" data-lightbox-caption="Every tomorrow with you">
+            <div class="aspect-[4/3] overflow-hidden bg-wine-deep rounded-[2px]">
+              <img src="WhatsApp Image 2026-12-31 at 12.21.46 AM (2).jpeg" alt="Warm close-up portrait of Yasmin and Kevin" class="w-full h-full object-cover object-top photo-img" />
+            </div>
+            <p class="font-script text-wine text-lg text-center pt-1.5">Every tomorrow with you</p>
+          </div>
+
+          <div class="font-editorial text-lg sm:text-[1.2rem] leading-[1.88] text-charcoal space-y-4">
+            <p class="font-serif italic text-2xl text-wine">Kevin,</p>
+            <p>2026 was full of achievements, but the greatest gift it gave me was meeting you. Thank you for becoming part of my days, my memories, my thoughts, and my dreams for the future.</p>
+            <p class="text-wine font-medium">
+              2026 was the year I found you.<br />
+              2027 is the year I get to keep building with you.<br />
+              And every year after that is a tomorrow I hope to share with you.
+            </p>
+            <p class="font-semibold text-wine text-xl pt-2">I love you, Kevin.</p>
+            <div class="pt-4">
+              <p class="text-base text-charcoal/80">Always yours,</p>
+              <p class="font-script text-4xl text-wine mt-1">Yasmin.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16. THE FINAL SCREEN — NO FINAL CHAPTER -->
+    <section id="finale" class="relative min-h-[80vh] flex items-center justify-center overflow-hidden px-4 sm:px-6 py-24">
+      <img src="WhatsApp Image 2026-12-31 at 12.21.47 AM (2).jpeg" alt="Yasmin and Kevin dressed up together" class="absolute inset-0 w-full h-full object-cover object-top opacity-45 photo-img" />
+      <div class="absolute inset-0 bg-gradient-to-b from-wine-velvet/90 via-wine-deep/70 to-wine-deep"></div>
+
+      <div class="relative z-10 max-w-3xl mx-auto text-center">
+        <p class="text-xs tracking-[0.3em] uppercase text-gold mb-6">No Final Chapter</p>
+        <h2 class="font-serif text-3xl sm:text-5xl md:text-6xl text-parchment leading-tight tracking-wide">
+          THIS IS NOT OUR LAST CHAPTER.
+        </h2>
+        <p class="font-serif italic text-2xl sm:text-4xl text-gold-light mt-4">
+          IT'S ONLY THE FIRST OF A THOUSAND TOMORROWS.
+        </p>
+        <div class="w-16 h-[1px] bg-gold/60 mx-auto my-8"></div>
+        <div class="mt-8">
+          <a href="#opening" class="inline-block px-8 py-3.5 rounded-full border border-gold text-gold-light font-serif tracking-[0.2em] text-xs sm:text-sm uppercase hover:bg-gold hover:text-wine-deep transition-all">
+            [OUR STORY CONTINUES...]
+          </a>
+        </div>
+        <p class="font-script text-4xl text-parchment mt-8">Always yours, Yasmin.</p>
+      </div>
+    </section>
+
+    <!-- 17. A HIDDEN ENVELOPE FOR THE FUTURE — OPEN THIS IN 2037 -->
+    <footer id="letter-2037" class="py-20 px-4 sm:px-6 bg-wine-deep border-t border-gold/20 text-center">
+      <div class="max-w-md mx-auto">
+        <p class="text-[11px] tracking-[0.26em] uppercase text-gold/75 mb-5">A Hidden Envelope for the Future</p>
+        <button id="open-2037-btn" type="button" class="group w-full bg-parchment text-charcoal rounded-xl p-6 shadow-2xl border-2 border-gold/50 hover:border-gold transition-all hover:-translate-y-1 cursor-pointer">
+          <div class="wax-seal w-14 h-14 rounded-full mx-auto mb-3 flex items-center justify-center text-gold-light font-serif text-xs tracking-widest group-hover:scale-110 transition-transform">
+            2037
+          </div>
+          <p class="font-serif text-xl tracking-[0.16em] uppercase text-wine">OPEN THIS IN 2037</p>
+          <p class="text-xs text-charcoal/65 mt-1 italic">Tap to break the wax seal</p>
+        </button>
+
+        <p class="text-[11px] text-parchment/45 tracking-[0.18em] uppercase mt-12">
+          A Thousand Tomorrows &middot; From Yasmin to Kevin &middot; 2026&ndash;2027
+        </p>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Global Letter Modal (Open When + 2037) -->
+  <div id="letter-modal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="relative w-full max-w-2xl max-h-[88vh] overflow-y-auto scallop-card paper-texture px-7 sm:px-12 py-12 shadow-2xl">
+      <button id="close-letter-modal" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-wine text-gold-light flex items-center justify-center hover:bg-wine-light text-lg" aria-label="Close letter">&times;</button>
+      <div class="flex justify-center mb-4">
+        <div class="wax-seal w-11 h-11 rounded-full flex items-center justify-center text-gold-light text-xs font-serif">Y</div>
+      </div>
+      <p id="modal-letter-tag" class="text-center text-xs tracking-[0.25em] uppercase text-wine/70 mb-2"></p>
+      <h3 id="modal-letter-title" class="text-center font-serif text-2xl sm:text-3xl text-wine mb-6"></h3>
+      <div id="modal-letter-body" class="font-editorial text-xl leading-[1.85] text-charcoal space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Global Lightbox Modal -->
+  <div id="lightbox-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/92 backdrop-blur-md p-4">
+    <button id="close-lightbox" type="button" class="absolute top-5 right-5 w-11 h-11 rounded-full border border-gold/40 text-gold flex items-center justify-center hover:bg-gold/15 text-2xl transition-colors" aria-label="Close photo">&times;</button>
+    <button id="lightbox-prev" type="button" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-wine/80 border border-gold/40 text-gold-light flex items-center justify-center hover:bg-wine text-lg transition-colors" aria-label="Previous photo">&#8592;</button>
+    <button id="lightbox-next" type="button" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-wine/80 border border-gold/40 text-gold-light flex items-center justify-center hover:bg-wine text-lg transition-colors" aria-label="Next photo">&#8594;</button>
+    <div class="max-w-3xl w-full text-center px-10 sm:px-14">
+      <img id="lightbox-img" src="" alt="Full photograph" class="max-h-[75vh] w-auto mx-auto rounded-lg shadow-2xl border border-gold/35" />
+      <p id="lightbox-caption" class="font-editorial italic text-xl text-parchment mt-4"></p>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      /* ---------------- DATA ---------------- */
+      const exhibits = [
+        { num: 'EXHIBIT 001', title: 'THE BEGINNING', desc: "Every beautiful story has a first page. I'm so glad ours exists.", src: 'WhatsApp Image 2026-12-31 at 12.21.48 AM (1).jpeg' },
+        { num: 'EXHIBIT 002', title: 'THE FIRST TIME WE MET', desc: 'The day a person who had only existed in my thoughts became someone standing right in front of me.', src: 'WhatsApp Image 2026-12-31 at 12.21.47 AM (3).jpeg' },
+        { num: 'EXHIBIT 003', title: 'A FIRST KISS', desc: "Some moments don't need a long explanation. They simply stay.", src: 'WhatsApp Image 2026-12-31 at 12.21.46 AM (3).jpeg' },
+        { num: 'EXHIBIT 004', title: 'THE QUESTION', desc: 'October 17. A little question that opened a very big chapter.', src: 'WhatsApp Image 2026-12-31 at 12.21.48 AM.jpeg' },
+        { num: 'EXHIBIT 005', title: 'MY FAVORITE PERSON', desc: 'Proof that some of my favorite places are simply wherever you are.', src: 'WhatsApp Image 2026-12-31 at 12.21.48 AM (2).jpeg' },
+        { num: 'EXHIBIT 006', title: 'ORDINARY, BUT OURS', desc: 'The moments that might not make history, but will always have a place in mine.', src: 'WhatsApp Image 2026-12-31 at 12.21.48 AM (3).jpeg' },
+        { num: 'EXHIBIT 007', title: 'THE STORY CONTINUES', desc: 'An unfinished collection, because we still have so much living to do.', src: 'WhatsApp Image 2026-12-31 at 12.21.47 AM (2).jpeg' },
+        { num: 'EXHIBIT 008', title: 'LATE NIGHT LAUGHTER', desc: 'Even in the quietest hours, being next to you makes everything glow.', src: 'WhatsApp Image 2026-12-31 at 12.21.46 AM (1).jpeg' },
+        { num: 'EXHIBIT 009', title: 'OUR LITTLE UNIVERSE', desc: 'Two hearts, one quiet moment, and a lifetime still waiting.', src: 'WhatsApp Image 2026-12-31 at 12.21.45 AM.jpeg' },
+      ];
+
+      const starsData = [
+        { label: 'STAR 01 — SEPTEMBER 11', title: 'The First Page', desc: 'The first page. The day our story quietly began.' },
+        { label: 'STAR 02 — SEPTEMBER 25', title: 'A Smaller Distance', desc: 'The day distance between two people became a little smaller.' },
+        { label: 'STAR 03 — OCTOBER 2', title: 'Our First Kiss', desc: 'Our first kiss. A moment that became part of our story.' },
+        { label: 'STAR 04 — OCTOBER 17', title: 'Officially Us', desc: 'The day we officially became us. My favorite star in this constellation.' },
+        { label: 'STAR 05 — DECEMBER 31', title: 'A New Direction', desc: 'Not an ending. A new direction for all the dreams still ahead.' },
+      ];
+
+      const lotteryTickets = [
+        { id: '01', title: 'A NEW BEGINNING', text: "I gained a new chapter I didn't know I was waiting for." },
+        { id: '02', title: 'A BEAUTIFUL SURPRISE', text: 'I met someone who made this year more memorable.' },
+        { id: '03', title: 'A REASON TO LOOK FORWARD', text: 'I gained new moments to anticipate and new memories to create.' },
+        { id: '04', title: 'A DIFFERENT KIND OF HAPPINESS', text: 'I discovered the happiness of having someone special to share little things with.' },
+        { id: '05', title: 'MY FAVORITE PERSON', text: 'I found you, Kevin. And honestly, that was a pretty extraordinary prize.' },
+        { id: '06', title: 'THE GRAND PRIZE', text: 'YOU.' },
+      ];
+
+      const tracks = [
+        { num: 'TRACK 01', tag: 'TRACK 01 — OUR OPENING SONG', title: 'Heaven Baby', artist: 'Ayra Starr ft. ZAYN', desc: 'For the beautiful feeling of having someone special in your world.', spotify: 'https://open.spotify.com/search/Heaven%20Baby%20Ayra%20Starr%20ZAYN', youtube: 'https://www.youtube.com/results?search_query=Heaven+Baby+Ayra+Starr+ZAYN' },
+        { num: 'TRACK 02', tag: 'TRACK 02 — ME & U', title: 'Me & U', artist: 'Tems', desc: 'A little space in the universe that feels like ours.', spotify: 'https://open.spotify.com/search/Me%20%26%20U%20Tems', youtube: 'https://www.youtube.com/results?search_query=Me+and+U+Tems' },
+        { num: 'TRACK 03', tag: 'TRACK 03 — RAINDANCE', title: 'Raindance', artist: 'Dave ft. Tems', desc: 'For the rhythm, the energy, and the moments that are simply ours.', spotify: 'https://open.spotify.com/search/Raindance%20Dave%20Tems', youtube: 'https://www.youtube.com/results?search_query=Raindance+Dave+Tems' },
+        { num: 'TRACK 04', tag: 'TRACK 04 — DIE WITH A SMILE', title: 'Die With A Smile', artist: 'Lady Gaga & Bruno Mars', desc: 'For the kind of love that makes you hope the person beside you is the one you get to keep through every tomorrow.', spotify: 'https://open.spotify.com/search/Die%20With%20A%20Smile%20Lady%20Gaga%20Bruno%20Mars', youtube: 'https://www.youtube.com/results?search_query=Die+With+A+Smile+Lady+Gaga+Bruno+Mars' },
+      ];
+
+      const bucketItems = [
+        { id: '01', title: 'SOMEWHERE NEW', text: 'Travel somewhere neither of us has experienced before. Get lost in a new place and bring home a story.' },
+        { id: '02', title: 'A DATE WORTH REMEMBERING', text: "Plan a date so thoughtful and unusual that we'll still talk about it years later." },
+        { id: '03', title: 'OUR LITTLE TRADITION', text: 'Create something that belongs only to us. A ritual, a special day, a little habit that becomes our thing.' },
+        { id: '04', title: 'DREAM BIGGER', text: "Support each other's ambitions, celebrate every achievement, and never stop believing in what we can become." },
+        { id: '05', title: 'A THOUSAND PHOTOGRAPHS', text: 'Take more photographs, including the silly ones and the moments we almost forget to capture.' },
+        { id: '06', title: 'LEARN SOMETHING TOGETHER', text: 'Choose something completely new and experience being beginners at it together.' },
+        { id: '07', title: 'THE ORDINARY DAYS', text: 'Have more peaceful mornings, spontaneous evenings, long conversations, and beautiful ordinary Tuesdays.' },
+        { id: '08', title: 'KEEP CHOOSING US', text: "Grow individually, grow together, communicate better, be patient with each other, and protect what we're building." },
+        { id: 'BONUS', title: 'A DREAM WITHOUT A DEADLINE', text: 'One day, look around at the life we\'ve built and say: "We really made it here, together."' },
+      ];
+
+      const openWhenLetters = [
+        {
+          tag: 'ENVELOPE 01',
+          title: 'OPEN WHEN YOU MISS ME',
+          body: [
+            'Kevin,',
+            "If you're reading this because you miss me, I wish I could make the distance disappear for a moment.",
+            "I wish I could sit next to you, hold your hand, look at you, and remind you that somewhere in this world there's someone whose day becomes a little brighter just because you exist in it.",
+            'Until I can do that, consider this letter a tiny hug that travelled through a screen.',
+            "I'm thinking of you. And I hope you know that you have a very special place in my heart.",
+            'With love, Yasmin.',
+          ],
+        },
+        {
+          tag: 'ENVELOPE 02',
+          title: "OPEN WHEN YOU'VE HAD A DIFFICULT DAY",
+          body: [
+            'My love,',
+            "Not every day has to be perfect. You don't have to have everything figured out, and you don't have to be strong every single moment.",
+            'I hope you give yourself the same patience and kindness you give to the people around you.',
+            "I'm proud of you not only for what you accomplish, but also for the person you are becoming.",
+            'Take a breath. Rest. Tomorrow is another opportunity. I am cheering for you.',
+          ],
+        },
+        {
+          tag: 'ENVELOPE 03',
+          title: 'OPEN WHEN YOU NEED A REMINDER OF HOW MUCH I LOVE YOU',
+          body: [
+            'Kevin,',
+            'I am happy I met you. I am grateful that our paths crossed.',
+            'I love discovering more about you, sharing little moments with you, and imagining all the things we might experience together.',
+            'You are not just someone I met in 2026. You are someone I hope to keep choosing in all the years that follow.',
+            'And I hope you never doubt how special you are to me.',
+          ],
+        },
+        {
+          tag: 'ENVELOPE 04',
+          title: 'OPEN ON DECEMBER 31, 2027',
+          body: [
+            'Hello, my love.',
+            "If you're reading this, another year has passed. I wonder how many new places we've seen, how many challenges we've overcome, and how many photographs we've added to our collection.",
+            "Most of all, I hope we're still making plans, still laughing, and still finding reasons to choose each other.",
+            'Always, Yasmin.',
+          ],
+        },
+      ];
+
+      const letter2037 = {
+        tag: 'SEALED ARCHIVE · 2026 → 2037',
+        title: 'OPEN THIS IN 2037',
+        body: [
+          'Dear Yasmin,',
+          "If you're reading this in 2037, I hope you take a moment to remember the girl who wrote this in December 2026.",
+          'She was excited about a new year, in love with a person named Kevin, and quietly dreaming of a future that she hoped would include him.',
+          'I hope you still have photographs from that little beginning in 2026.',
+          'And if Kevin is still beside you, I hope you look at him with the same gratitude you felt when you first wrote these words.',
+          'You once had a heart full of dreams, and you were brave enough to imagine a beautiful future. I hope you gave that future a chance.',
+          'With love from the girl you used to be, Yasmin, 2026.',
+        ],
+      };
+
+      /* ---------------- IMAGE FALLBACK ---------------- */
+      function attachFallback(img) {
+        img.addEventListener('error', function () {
+          if (this.dataset.fb) return;
+          this.dataset.fb = '1';
+          const name = this.getAttribute('src') || 'photo.jpeg';
+          this.src = 'https://placehold.co/600x750/3A1220/E3C892?text=' + encodeURIComponent(name);
+        });
+      }
+      document.querySelectorAll('.photo-img').forEach(attachFallback);
+
+      /* ---------------- STARFIELD ---------------- */
+      const starsCanvas = document.getElementById('stars-canvas');
+      if (starsCanvas) {
+        const sctx = starsCanvas.getContext('2d');
+        let bgStars = [];
+        function resizeStars() {
+          starsCanvas.width = window.innerWidth;
+          starsCanvas.height = window.innerHeight;
+          bgStars = Array.from({ length: 70 }, () => ({
+            x: Math.random() * starsCanvas.width,
+            y: Math.random() * starsCanvas.height,
+            r: Math.random() * 1.3 + 0.3,
+            a: Math.random() * Math.PI,
+            s: Math.random() * 0.01 + 0.003,
+          }));
+        }
+        function drawStars() {
+          sctx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+          bgStars.forEach((st) => {
+            st.a += st.s;
+            sctx.beginPath();
+            sctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            sctx.fillStyle = `rgba(227, 200, 146, ${0.25 + Math.abs(Math.sin(st.a)) * 0.6})`;
+            sctx.fill();
+          });
+          requestAnimationFrame(drawStars);
+        }
+        window.addEventListener('resize', resizeStars);
+        resizeStars();
+        drawStars();
+      }
+
+      /* ---------------- PROGRESS & DRAWER ---------------- */
+      window.addEventListener('scroll', () => {
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        document.getElementById('reading-progress').style.width = h > 0 ? `${(window.scrollY / h) * 100}%` : '0%';
+      });
+
+      const drawer = document.getElementById('chapter-drawer');
+      document.getElementById('open-chapter-menu').addEventListener('click', () => drawer.classList.remove('hidden'));
+      document.getElementById('close-chapter-menu').addEventListener('click', () => drawer.classList.add('hidden'));
+      document.getElementById('drawer-backdrop').addEventListener('click', () => drawer.classList.add('hidden'));
+      document.querySelectorAll('.chapter-link').forEach((l) => l.addEventListener('click', () => drawer.classList.add('hidden')));
+
+      /* ---------------- LIGHTBOX ---------------- */
+      const lightbox = document.getElementById('lightbox-modal');
+      const lbImg = document.getElementById('lightbox-img');
+      const lbCap = document.getElementById('lightbox-caption');
+      let lbIndex = 0;
+
+      function openLightboxAt(idx) {
+        lbIndex = (idx + exhibits.length) % exhibits.length;
+        const item = exhibits[lbIndex];
+        lbImg.src = item.src;
+        lbCap.textContent = `${item.num} — ${item.title}: ${item.desc}`;
+        lightbox.classList.remove('hidden');
+        lightbox.classList.add('flex');
+      }
+      function openCustomLightbox(src, caption) {
+        const found = exhibits.findIndex((e) => e.src === src);
+        if (found >= 0) {
+          lbIndex = found;
+        }
+        lbImg.src = src;
+        lbCap.textContent = caption;
+        lightbox.classList.remove('hidden');
+        lightbox.classList.add('flex');
+      }
+      document.querySelectorAll('[data-lightbox-src]').forEach((el) => {
+        el.addEventListener('click', () => openCustomLightbox(el.dataset.lightboxSrc, el.dataset.lightboxCaption || ''));
+      });
+      document.getElementById('close-lightbox').addEventListener('click', () => {
+        lightbox.classList.add('hidden');
+        lightbox.classList.remove('flex');
+      });
+      document.getElementById('lightbox-prev').addEventListener('click', (e) => { e.stopPropagation(); openLightboxAt(lbIndex - 1); });
+      document.getElementById('lightbox-next').addEventListener('click', (e) => { e.stopPropagation(); openLightboxAt(lbIndex + 1); });
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) {
+          lightbox.classList.add('hidden');
+          lightbox.classList.remove('flex');
+        }
+      });
+      window.addEventListener('keydown', (e) => {
+        if (lightbox.classList.contains('hidden')) return;
+        if (e.key === 'Escape') { lightbox.classList.add('hidden'); lightbox.classList.remove('flex'); }
+        if (e.key === 'ArrowLeft') openLightboxAt(lbIndex - 1);
+        if (e.key === 'ArrowRight') openLightboxAt(lbIndex + 1);
+      });
+
+      /* ---------------- MUSEUM OF US (CAROUSEL + FULL 9-EXHIBIT GRID) ---------------- */
+      let currentExhibit = 0;
+      const mPhoto = document.getElementById('museum-photo');
+      const mNum = document.getElementById('museum-num');
+      const mTitle = document.getElementById('museum-title');
+      const mDesc = document.getElementById('museum-desc');
+      const mDots = document.getElementById('museum-dots');
+      const mGrid = document.getElementById('museum-grid');
+
+      function renderExhibit(index) {
+        currentExhibit = (index + exhibits.length) % exhibits.length;
+        const item = exhibits[currentExhibit];
+        mPhoto.src = item.src;
+        mPhoto.alt = item.title;
+        mNum.textContent = item.num;
+        mTitle.textContent = item.title;
+        mDesc.textContent = item.desc;
+        Array.from(mDots.children).forEach((dot, i) => {
+          dot.className = i === currentExhibit
+            ? 'w-6 h-2 rounded-full bg-wine transition-all'
+            : 'w-2 h-2 rounded-full bg-wine/30 hover:bg-wine/60 transition-all cursor-pointer';
+        });
+      }
+
+      exhibits.forEach((item, i) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.addEventListener('click', () => renderExhibit(i));
+        mDots.appendChild(dot);
+
+        const card = document.createElement('div');
+        card.className = 'bg-parchment text-charcoal rounded-xl overflow-hidden shadow-xl border border-gold/30 hover:border-gold transition-all cursor-pointer group flex flex-col';
+        card.innerHTML = `
+          <div class="aspect-[4/3] w-full overflow-hidden bg-wine-deep">
+            <img src="${item.src}" alt="${item.title}" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 photo-img" />
+          </div>
+          <div class="p-4 flex-1">
+            <p class="text-[10px] tracking-[0.22em] uppercase text-wine/70 font-semibold">${item.num}</p>
+            <h4 class="font-serif text-lg text-wine mt-0.5">${item.title}</h4>
+            <p class="font-editorial italic text-base text-charcoal/80 mt-1 leading-snug">${item.desc}</p>
+          </div>
+        `;
+        attachFallback(card.querySelector('img'));
+        card.addEventListener('click', () => openLightboxAt(i));
+        mGrid.appendChild(card);
+      });
+      renderExhibit(0);
+      document.getElementById('museum-prev').addEventListener('click', () => renderExhibit(currentExhibit - 1));
+      document.getElementById('museum-next').addEventListener('click', () => renderExhibit(currentExhibit + 1));
+      document.getElementById('museum-main-frame').addEventListener('click', () => openLightboxAt(currentExhibit));
+
+      /* ---------------- CONSTELLATION INTERACTION ---------------- */
+      document.querySelectorAll('.star-node').forEach((node) => {
+        const idx = Number(node.dataset.star);
+        const activate = () => {
+          const st = starsData[idx];
+          document.getElementById('star-label').textContent = st.label;
+          document.getElementById('star-title').textContent = st.title;
+          document.getElementById('star-desc').textContent = st.desc;
+        };
+        node.addEventListener('click', activate);
+        node.addEventListener('mouseenter', activate);
+      });
+
+      /* ---------------- 2026 LOTTERY ---------------- */
+      const lotteryGrid = document.getElementById('lottery-grid');
+      const foilCanvases = [];
+      lotteryTickets.forEach((t) => {
+        const card = document.createElement('div');
+        card.className = 'relative rounded-2xl overflow-hidden border border-gold/40 bg-parchment text-charcoal h-44 shadow-xl select-none';
+        card.innerHTML = `
+          <div class="absolute inset-0 p-5 flex flex-col items-center justify-center text-center paper-texture">
+            <p class="text-[10px] tracking-[0.25em] uppercase text-wine/70 font-semibold mb-1">TICKET ${t.id}</p>
+            <h4 class="font-serif text-lg text-wine font-semibold">${t.title}</h4>
+            <p class="font-editorial italic text-base text-charcoal/85 mt-1">${t.text}</p>
+          </div>
+          <canvas class="scratch-canvas absolute inset-0 w-full h-full"></canvas>
+        `;
+        lotteryGrid.appendChild(card);
+        const canvas = card.querySelector('canvas');
+        foilCanvases.push(canvas);
+        const ctx = canvas.getContext('2d');
+        let down = false;
+        function paint() {
+          canvas.width = card.offsetWidth || 300;
+          canvas.height = card.offsetHeight || 176;
+          const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+          grad.addColorStop(0, '#B89452');
+          grad.addColorStop(0.5, '#E3C892');
+          grad.addColorStop(1, '#9A783F');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = '#3A1220';
+          ctx.font = '600 12px "Inter", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`TICKET ${t.id} · SCRATCH TO REVEAL`, canvas.width / 2, canvas.height / 2 + 4);
+        }
+        function erase(e) {
+          if (!down) return;
+          const rect = canvas.getBoundingClientRect();
+          const cx = e.touches ? e.touches[0].clientX : e.clientX;
+          const cy = e.touches ? e.touches[0].clientY : e.clientY;
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.beginPath();
+          ctx.arc((cx - rect.left) * (canvas.width / rect.width), (cy - rect.top) * (canvas.height / rect.height), 24, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        canvas.addEventListener('mousedown', (e) => { down = true; erase(e); });
+        window.addEventListener('mouseup', () => { down = false; });
+        canvas.addEventListener('mousemove', erase);
+        canvas.addEventListener('touchstart', (e) => { down = true; erase(e); }, { passive: true });
+        canvas.addEventListener('touchend', () => { down = false; });
+        canvas.addEventListener('touchmove', erase, { passive: true });
+        setTimeout(paint, 120);
+      });
+      document.getElementById('reveal-all-tickets').addEventListener('click', () => {
+        foilCanvases.forEach((c) => {
+          c.style.transition = 'opacity 0.5s ease';
+          c.style.opacity = '0';
+          c.style.pointerEvents = 'none';
+        });
+      });
+
+      /* ---------------- SOUNDTRACK (ALL 4 SONGS) ---------------- */
+      let currentTrack = 0;
+      let isSpinning = false;
+      const trackListEl = document.getElementById('track-list');
+      const vinylDisc = document.getElementById('vinyl-disc');
+      const playBtn = document.getElementById('player-play');
+
+      function renderTrack(idx) {
+        currentTrack = (idx + tracks.length) % tracks.length;
+        const tr = tracks[currentTrack];
+        document.getElementById('vinyl-num').textContent = tr.num;
+        document.getElementById('now-tag').textContent = tr.tag;
+        document.getElementById('now-title').textContent = tr.title;
+        document.getElementById('now-artist').textContent = tr.artist;
+        document.getElementById('now-desc').textContent = tr.desc;
+        document.getElementById('now-spotify').href = tr.spotify;
+        document.getElementById('now-youtube').href = tr.youtube;
+        Array.from(trackListEl.children).forEach((btn, i) => {
+          btn.className = i === currentTrack
+            ? 'w-full text-left px-4 py-3 rounded-xl bg-gold/20 border border-gold/60 transition-all flex items-center justify-between'
+            : 'w-full text-left px-4 py-3 rounded-xl bg-wine-deep/55 border border-gold/15 hover:border-gold/40 transition-all flex items-center justify-between';
+        });
+      }
+      tracks.forEach((tr, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.innerHTML = `
+          <div>
+            <p class="font-serif text-base text-parchment">${tr.title}</p>
+            <p class="text-xs text-parchment/70">${tr.artist}</p>
+          </div>
+          <span class="text-[10px] tracking-[0.18em] text-gold">${tr.num}</span>
+        `;
+        btn.addEventListener('click', () => renderTrack(i));
+        trackListEl.appendChild(btn);
+      });
+      renderTrack(0);
+      playBtn.addEventListener('click', () => {
+        isSpinning = !isSpinning;
+        vinylDisc.classList.toggle('vinyl-paused', !isSpinning);
+        playBtn.textContent = isSpinning ? 'Pause' : 'Play';
+      });
+      document.getElementById('player-prev').addEventListener('click', () => renderTrack(currentTrack - 1));
+      document.getElementById('player-next').addEventListener('click', () => renderTrack(currentTrack + 1));
+
+      /* ---------------- BUCKET LIST (ALL 8 + BONUS) ---------------- */
+      const BUCKET_KEY = 'at_bucket_list_2027_v2';
+      let savedBucket = {};
+      try { savedBucket = JSON.parse(localStorage.getItem(BUCKET_KEY) || '{}'); } catch (e) {}
+      const bucketContainer = document.getElementById('bucket-list-container');
+
+      function updateBucketUI() {
+        const done = bucketItems.filter((item) => savedBucket[item.id]).length;
+        document.getElementById('bucket-progress-text').textContent = `${done} / ${bucketItems.length} completed`;
+        document.getElementById('bucket-progress-bar').style.width = `${(done / bucketItems.length) * 100}%`;
+      }
+      bucketItems.forEach((item) => {
+        const row = document.createElement('label');
+        row.className = 'flex items-start gap-4 p-4 rounded-xl border border-wine/15 hover:border-gold/60 cursor-pointer transition-all bg-parchment/80';
+        const checked = !!savedBucket[item.id];
+        row.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} class="mt-1 w-5 h-5 accent-wine rounded cursor-pointer shrink-0" />
+          <div>
+            <p class="font-serif text-sm tracking-[0.16em] uppercase text-wine font-semibold">${item.id} &mdash; ${item.title}</p>
+            <p class="font-editorial text-lg text-charcoal/85 leading-snug mt-0.5">${item.text}</p>
+          </div>
+        `;
+        row.querySelector('input').addEventListener('change', (e) => {
+          savedBucket[item.id] = e.target.checked;
+          try { localStorage.setItem(BUCKET_KEY, JSON.stringify(savedBucket)); } catch (err) {}
+          updateBucketUI();
+        });
+        bucketContainer.appendChild(row);
+      });
+      updateBucketUI();
+
+      /* ---------------- CONTRACT CO-SIGN (WORKING + LOCALSTORAGE) ---------------- */
+      const SIGN_KEY = 'at_kevin_signed_v2';
+      const kevinArea = document.getElementById('kevin-signed-area');
+      function showSigned(dateStr) {
+        kevinArea.innerHTML = `
+          <p class="font-script text-4xl text-gold-dark leading-none">Kevin &#10003;</p>
+          <p class="text-[10px] tracking-[0.18em] uppercase text-wine font-semibold mt-1">Signed with love &mdash; Forever effective.</p>
+          <p class="text-[10px] text-charcoal/60">${dateStr}</p>
+        `;
+      }
+      const existingSign = localStorage.getItem(SIGN_KEY);
+      if (existingSign) {
+        showSigned(existingSign);
+      } else {
+        document.getElementById('cosign-btn').addEventListener('click', () => {
+          const stamp = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+          try { localStorage.setItem(SIGN_KEY, stamp); } catch (err) {}
+          showSigned(stamp);
+        });
+      }
+
+      /* ---------------- OPEN WHEN ENVELOPES + 2037 LETTER ---------------- */
+      const letterModal = document.getElementById('letter-modal');
+      function openLetter(data) {
+        document.getElementById('modal-letter-tag').textContent = data.tag;
+        document.getElementById('modal-letter-title').textContent = data.title;
+        document.getElementById('modal-letter-body').innerHTML = data.body.map((p) => `<p>${p}</p>`).join('');
+        letterModal.classList.remove('hidden');
+        letterModal.classList.add('flex');
+      }
+      const envGrid = document.getElementById('envelopes-grid');
+      openWhenLetters.forEach((env) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'group bg-parchment text-charcoal rounded-xl p-6 shadow-xl border border-gold/40 hover:border-gold hover:-translate-y-1.5 transition-all text-center flex flex-col items-center justify-between min-h-[210px] cursor-pointer';
+        btn.innerHTML = `
+          <div class="wax-seal w-12 h-12 rounded-full flex items-center justify-center text-gold-light text-xs font-serif group-hover:scale-110 transition-transform">Y</div>
+          <div class="my-4">
+            <p class="text-[10px] tracking-[0.24em] uppercase text-wine/65 mb-1">${env.tag}</p>
+            <p class="font-serif text-base text-wine leading-snug">${env.title}</p>
+          </div>
+          <span class="text-[11px] italic text-gold-dark">Tap to open envelope</span>
+        `;
+        btn.addEventListener('click', () => openLetter(env));
+        envGrid.appendChild(btn);
+      });
+      document.getElementById('open-2037-btn').addEventListener('click', () => openLetter(letter2037));
+      document.getElementById('close-letter-modal').addEventListener('click', () => {
+        letterModal.classList.add('hidden');
+        letterModal.classList.remove('flex');
+      });
+      letterModal.addEventListener('click', (e) => {
+        if (e.target === letterModal) {
+          letterModal.classList.add('hidden');
+          letterModal.classList.remove('flex');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
